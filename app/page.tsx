@@ -12,7 +12,7 @@ export default function Home() {
         <p className="mt-6 max-w-md text-lg leading-7 text-slate-500">Fast, reliable pickup and delivery for documents, packages and parcels across Kampala.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/courier" className="btn-primary">Send a parcel <ArrowRight className="ml-2 inline" size={17}/></Link>
-          <Link href="/tracking/QD-C4821" className="rounded-2xl border border-black/10 bg-white px-5 py-3 font-bold">Track a parcel</Link>
+          <Link href="/my-orders" className="rounded-2xl border border-black/10 bg-white px-5 py-3 font-bold">My parcel orders</Link>
         </div>
       </div>
       <div className="relative min-h-[340px] overflow-hidden rounded-[2rem] bg-[#dcead8] p-5 shadow-inner">
@@ -31,7 +31,7 @@ export default function Home() {
     <section className="card mt-8 p-5 sm:p-8">
       <div className="grid gap-8 lg:grid-cols-2">
         <div><h2 className="text-2xl font-black">Need to send a parcel?</h2><p className="mt-1 text-slate-500">Get an instant delivery estimate based on distance.</p><Link href="/courier" className="btn-primary mt-6 inline-flex">Create delivery <ArrowRight className="ml-2" size={17}/></Link></div>
-        <div className="rounded-3xl bg-[#eff8e3] p-6"><p className="text-sm font-bold text-leaf">STARTING PRICE</p><p className="mt-2 text-5xl font-black">UGX 4,000</p><p className="mt-2 text-sm text-slate-500">UGX 3,000 base + UGX 1,000 per km</p></div>
+        <div className="rounded-3xl bg-[#eff8e3] p-6"><p className="text-sm font-bold text-leaf">YOU SET THE DELIVERY OFFER</p><p className="mt-2 text-4xl font-black">Your price. Your choice.</p><p className="mt-2 text-sm text-slate-500">Choose a delivery amount when booking. Riders decide whether to accept it.</p></div>
       </div>
     </section>
   </main>;
