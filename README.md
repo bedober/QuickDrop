@@ -1,27 +1,28 @@
 # QuickDrop UG
 
-QuickDrop is a parcel pickup and delivery service. Customers can create an account, submit parcel bookings, and receive a tracking reference.
+QuickDrop is a parcel pickup and delivery service. Customers can create an account, submit parcel bookings, and view their own tracking history.
 
 ## Stack
 - Next.js 14 App Router, TypeScript and Tailwind CSS
-- NextAuth credentials, optional OAuth providers and WebAuthn passkeys
-- Neon PostgreSQL using `@neondatabase/serverless`
+- Supabase Auth and PostgreSQL
+- Isolated QuickDrop tables and Row Level Security policies prefixed with `qd_`
 - Vercel deployment from the `main` branch
 
 ## Core routes
 - `/` — parcel delivery landing page
-- `/courier` — authenticated parcel booking and UGX quote
-- `/tracking/[id]` — parcel tracking page
-- `/login` and `/signup` — customer authentication
+- `/courier` — customer parcel booking and UGX quote
+- `/tracking/[id]` — authenticated parcel tracking
+- `/login` and `/signup` — Supabase email authentication
+- `/my-orders` — authenticated customer's parcel orders
 - `/api/orders/courier` — authenticated parcel booking API
-- `/api/health` — service health check
+- `/api/orders/mine` — authenticated order list
+- `/api/orders/track/[code]` — authenticated tracking history
 
 ## Required environment variables
 Set these in Vercel for Production, Preview and Development:
-- `DATABASE_URL` — Neon PostgreSQL connection string (required)
-- `NEXTAUTH_URL` — canonical deployed application URL
-- `NEXTAUTH_SECRET` — long, random secret
+- `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase publishable/anon key
 
-OAuth credentials are optional. Set the relevant provider client ID and secret only when that provider is configured.
+Do not expose a Supabase service-role key in browser code or public environment variables. Customer data access is restricted by RLS. QuickDrop uses only its own `qd_profiles`, `qd_orders`, and `qd_tracking_events` tables in the shared Supabase project. Existing BrightNest Cleaning tables and policies are separate and must not be modified.
 
-The API creates the required customer and parcel-order tables when the corresponding feature is first used. Never commit real environment values or secrets to Git.
+Email confirmation behavior is controlled in Supabase Auth settings. New user profiles are created by a QuickDrop-specific trigger on `auth.users`.
