@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 export const runtime = 'nodejs';
-const next: Record<string,string> = { accepted: 'picked_up', picked_up: 'in_transit', in_transit: 'delivered' };
-const note: Record<string,string> = { picked_up: 'Parcel picked up by rider', in_transit: 'Parcel is on the way', delivered: 'Parcel delivered to receiver' };
 export async function POST(req: NextRequest, { params }: { params: Promise<{id:string}> }) {
   try {
     const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
@@ -14,13 +12,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{id:s
     const body = await req.json();
     const status = String(body.status || '');
     if (!['picked_up','in_transit','delivered'].includes(status)) return NextResponse.json({error:'Invalid delivery status.'},{status:400});
-    const {data:order,error:readError} = await db.from('qd_orders').select('id,status,rider_id').eq('id',id).eq('rider_id',user.id).single();
-    if (readError || !order) return NextResponse.json({error:'Delivery not found or not assigned to you.'},{status:404});
-    if (next[order.status] !== status) return NextResponse.json({error:'This delivery cannot move to that status.'},{status:409});
-    const {data:updated,error:updateError} = await db.from('qd_orders').update({status,updated_at:new Date().toISOString()}).eq('id',id).eq('rider_id',user.id).eq('status',order.status).select('id,status').single();
-    if (updateError || !updated) return NextResponse.json({error:'Delivery changed before your update. Refresh and try again.'},{status:409});
-    const {error:eventError} = await db.from('qd_tracking_events').insert({order_id:id,actor_id:user.id,status,note:note[status]});
-    if (eventError) return NextResponse.json({ok:true,status,warning:'Status saved; tracking history could not be updated.'});
-    return NextResponse.json({ok:true,status});
+    const {data,error} = await db.rpc('qd_update_order_status',{p_order_id:id,p_status:status});
+    if (error) {
+      const code = error.code === 'P0002' ? 404 : error.code === '42501' ? 409 : 500;
+      return NextResponse.json({error:code===404?'Delivery not found or not assigned to you.':code===409?'This delivery cannot move to that status.':'Could not update delivery status.'},{status:code});
+    }
+    return NextResponse.json({ok:true,order:data?.[0]});
   } catch { return NextResponse.json({error:'Could not update delivery status.'},{status:500}); }
 }
