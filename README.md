@@ -1,28 +1,45 @@
 # QuickDrop UG
 
-QuickDrop is a parcel pickup and delivery service. Customers can create an account, submit parcel bookings, and view their own tracking history.
+QuickDrop is a parcel pickup and delivery web app. Customers set their own delivery offer; approved riders can accept an open offer and update delivery progress.
 
 ## Stack
-- Next.js 14 App Router, TypeScript and Tailwind CSS
+- Next.js 15 App Router, TypeScript and Tailwind CSS
 - Supabase Auth and PostgreSQL
-- Isolated QuickDrop tables and Row Level Security policies prefixed with `qd_`
 - Vercel deployment from the `main` branch
+- Isolated QuickDrop tables and policies prefixed with `qd_`
 
-## Core routes
-- `/` — parcel delivery landing page
-- `/courier` — customer parcel booking and UGX quote
-- `/tracking/[id]` — authenticated parcel tracking
-- `/login` and `/signup` — Supabase email authentication
-- `/my-orders` — authenticated customer's parcel orders
-- `/api/orders/courier` — authenticated parcel booking API
-- `/api/orders/mine` — authenticated order list
-- `/api/orders/track/[code]` — authenticated tracking history
+## Main routes
+- `/` — landing page
+- `/courier` — customer booking and delivery offer
+- `/login` and `/signup` — Supabase email/password and Google OAuth
+- `/account` and `/my-orders` — customer account and order history
+- `/tracking/[id]` — authenticated tracking history and rider GPS map
+- `/rider` — approved rider offer queue, active deliveries, GPS sharing and status progression
 
-## Required environment variables
-Set these in Vercel for Production, Preview and Development:
-- `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase publishable/anon key
+## Required Vercel environment variables
+Set for Production, Preview and Development:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase publishable key or legacy anon key)
 
-Do not expose a Supabase service-role key in browser code or public environment variables. Customer data access is restricted by RLS. QuickDrop uses only its own `qd_profiles`, `qd_orders`, and `qd_tracking_events` tables in the shared Supabase project. Existing BrightNest Cleaning tables and policies are separate and must not be modified.
+Never put a Supabase service-role key or Google OAuth client secret in browser code or a `NEXT_PUBLIC_` variable. Configure Google OAuth credentials only in Supabase Auth provider settings.
 
-Email confirmation behavior is controlled in Supabase Auth settings. New user profiles are created by a QuickDrop-specific trigger on `auth.users`.
+## Supabase isolation and security
+QuickDrop uses `qd_profiles`, `qd_orders`, `qd_tracking_events`, and `qd_live_locations`. Row-level security is enabled. BrightNest Cleaning tables, data and policies in the shared project are separate and must remain untouched.
+
+New Auth users receive a customer profile through a QuickDrop-specific trigger. Rider access must be approved by an administrator by changing the profile role to `rider`; do not allow customers to set their own role. Rider offer acceptance is atomic and first-acceptance wins. Rider delivery status changes are restricted to accepted → picked up → in transit → delivered.
+
+## Live GPS
+Riders must open `/rider`, grant browser location permission, and start sharing on an active delivery. The browser sends GPS updates about every 10 seconds while the page remains open. Customers must be signed in as the parcel owner to see the rider's last reported position. The tracking page polls for updates; this is periodic refresh, not a WebSocket stream. Location sharing stops when the rider stops it or closes the page.
+
+## Remaining operational setup
+- Configure and test Google OAuth in Supabase Auth using the correct Google client ID/secret and callback URL.
+- Enable Supabase leaked-password protection in Auth settings.
+- Approve rider accounts manually until an admin approval workflow is built.
+- Payments, package-photo storage, password-reset UX and end-to-end live production tests are not yet implemented.
+- Confirm a Vercel build reaches READY before treating a commit as deployed.
+
+## Local development
+```bash
+npm install
+npm run dev
+```
