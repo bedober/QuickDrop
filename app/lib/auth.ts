@@ -23,7 +23,7 @@ function TikTokProvider<P extends TikTokProfile>(options: OAuthUserConfig<P>): O
 }
 function rpID() { return new URL(process.env.NEXTAUTH_URL || 'http://localhost:3000').hostname; }
 function origin() { return process.env.NEXTAUTH_URL || 'http://localhost:3000'; }
-async function ensureAuthTables(sql: ReturnType<typeof neon>) {
+async function ensureAuthTables(sql: any) {
   await sql`CREATE TABLE IF NOT EXISTS quickdrop_users(id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT UNIQUE NOT NULL,phone TEXT,password_hash TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
   await sql`ALTER TABLE quickdrop_users ALTER COLUMN password_hash DROP NOT NULL`.catch(() => {});
   await sql`CREATE TABLE IF NOT EXISTS quickdrop_passkeys(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES quickdrop_users(id) ON DELETE CASCADE,public_key BYTEA NOT NULL,counter BIGINT NOT NULL DEFAULT 0,transports TEXT[],device_type TEXT,backed_up BOOLEAN,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
