@@ -1,14 +1,27 @@
 # QuickDrop UG
 
-QuickDrop is an existing food delivery experience extended with courier service and ride booking. The current UI preserves the original Tailwind tokens and component language.
+QuickDrop is a parcel pickup and delivery service. Customers can create an account, submit parcel bookings, and receive a tracking reference.
 
-## Added modules
-- `/courier`: sender/receiver details, parcel type, weight, photo input, and UGX 3,000 + UGX 1,000/km quote.
-- `/ride`: pickup/dropoff, route preview, vehicle selection, fare estimate, and booking state.
-- Homepage tabs now link Food Delivery, Courier Service, and Book a Ride experiences.
-- Rider dashboard includes Food, Courier, and Ride acceptance filters plus earnings breakdown.
-- Admin dashboard includes ride/courier tables, live rider map, and commission controls.
-- `middleware.ts` enforces role-aware route access using the existing `quickdrop_role` auth cookie.
-- `server/models/Ride.ts` and `server/models/Order.ts` define MongoDB-compatible models without replacing existing models.
+## Stack
+- Next.js 14 App Router, TypeScript and Tailwind CSS
+- NextAuth credentials, optional OAuth providers and WebAuthn passkeys
+- Neon PostgreSQL using `@neondatabase/serverless`
+- Vercel deployment from the `main` branch
 
-Production auth should set `quickdrop_role` after the existing login flow (`customer`, `rider`, or `admin`). The API additions in `server/index.ts` are integration points for the existing persistence/auth layer; no existing database data is replaced.
+## Core routes
+- `/` — parcel delivery landing page
+- `/courier` — authenticated parcel booking and UGX quote
+- `/tracking/[id]` — parcel tracking page
+- `/login` and `/signup` — customer authentication
+- `/api/orders/courier` — authenticated parcel booking API
+- `/api/health` — service health check
+
+## Required environment variables
+Set these in Vercel for Production, Preview and Development:
+- `DATABASE_URL` — Neon PostgreSQL connection string (required)
+- `NEXTAUTH_URL` — canonical deployed application URL
+- `NEXTAUTH_SECRET` — long, random secret
+
+OAuth credentials are optional. Set the relevant provider client ID and secret only when that provider is configured.
+
+The API creates the required customer and parcel-order tables when the corresponding feature is first used. Never commit real environment values or secrets to Git.
